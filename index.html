@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>BACK TO REBORN - 성경 구절 암기 타자 연습</title>
+    <!-- 파비콘: BACK TO REBORN 초록 별 아이콘 -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2 L38.5 23 L60 22 L42.5 35.5 L49.5 57 L32 43.5 L14.5 57 L21.5 35.5 L4 22 L25.5 23 Z' fill='%2345d888' stroke='%23176339' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Noto Sans KR -->
@@ -517,34 +519,43 @@
                         return;
                     }
                 }
-            } catch (e) {}
+            } catch (e) {
+                console.warn('localStorage 불러오기 실패 (미리보기 샌드박스 환경일 수 있음):', e);
+            }
             state.verses = DEFAULT_VERSES.map(v => ({ ...v }));
         }
 
         function saveVerses() {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.verses)); } catch (e) {}
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.verses));
+                return true;
+            } catch (e) {
+                console.warn('localStorage 저장 실패:', e);
+                return false;
+            }
         }
 
-        function rebuildOrderedVerses(keepId = null) {
+        function rebuildOrderedVerses() {
             const list = [...state.verses];
-            if (state.orderMode === 'canon') {
+            if (state.orderMode === 'lecture') {
                 list.sort((a, b) => {
+                    const lecDiff = parseLectureNum(a.lecture) - parseLectureNum(b.lecture);
+                    if (lecDiff !== 0) return lecDiff;
+                    const ordDiff = (a.lectureOrder || 1) - (b.lectureOrder || 1);
+                    if (ordDiff !== 0) return ordDiff;
                     const ka = parseRefKey(a.ref);
                     const kb = parseRefKey(b.ref);
                     return ka.bookIdx - kb.bookIdx || ka.chapter - kb.chapter || ka.verse - kb.verse;
                 });
             } else {
                 list.sort((a, b) => {
-                    const la = parseLectureNum(a.lecture);
-                    const lb = parseLectureNum(b.lecture);
-                    return la - lb || String(a.lecture).localeCompare(String(b.lecture), 'ko') || ((a.lectureOrder || 1) - (b.lectureOrder || 1));
+                    const ka = parseRefKey(a.ref);
+                    const kb = parseRefKey(b.ref);
+                    return ka.bookIdx - kb.bookIdx || ka.chapter - kb.chapter || ka.verse - kb.verse;
                 });
             }
             state.orderedVerses = list;
-            if (keepId) {
-                const idx = state.orderedVerses.findIndex(v => v.id === keepId);
-                state.currentIndex = idx >= 0 ? idx : 0;
-            } else if (state.currentIndex >= state.orderedVerses.length) {
+            if (state.currentIndex >= state.orderedVerses.length) {
                 state.currentIndex = 0;
             }
         }
@@ -798,7 +809,10 @@
                         return;
                     }
                     state.verses.splice(Number(e.currentTarget.dataset.index), 1);
-                    saveVerses();
+                    const ok = saveVerses();
+                    el.formMessage.textContent = ok
+                        ? '구절이 삭제되고 저장되었습니다.'
+                        : '삭제됨 (미리보기 환경에서는 새로고침 시 초기화됩니다. 목록 복사로 백업하세요!)';
                     rebuildOrderedVerses();
                     renderManageList();
                     resetPractice();
@@ -988,10 +1002,12 @@
                 lectureOrder,
                 text
             });
-            saveVerses();
+            const ok = saveVerses();
             el.addVerseForm.reset();
             el.newVerseOrder.value = 1;
-            el.formMessage.textContent = '구절이 추가되었습니다.';
+            el.formMessage.textContent = ok
+                ? '구절이 추가되고 브라우저에 저장되었습니다.'
+                : '추가됨 (미리보기 환경이라 자동 저장이 차단됨 → 목록 복사로 백업하세요!)';
             rebuildOrderedVerses();
             renderManageList();
             resetPractice();
@@ -1029,10 +1045,12 @@
                 added++;
             });
             if (added > 0) {
-                saveVerses();
+                const ok = saveVerses();
                 el.bulkImportText.value = '';
                 el.bulkImportPanel.classList.add('hidden');
-                el.formMessage.textContent = `${added}개 구절이 일괄 추가되었습니다.`;
+                el.formMessage.textContent = ok
+                    ? `${added}개 구절이 일괄 추가되고 저장되었습니다.`
+                    : `${added}개 추가됨 (미리보기 환경에서는 목록 복사로 백업하세요!)`;
                 rebuildOrderedVerses();
                 renderManageList();
                 resetPractice();
