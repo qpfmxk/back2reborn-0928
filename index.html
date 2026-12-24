@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>BACK TO REBORN - 성경 구절 암기 타자 연습</title>
+    <title>BACK TO REBORN</title>
     <!-- 파비콘: BACK TO REBORN 초록 별 아이콘 -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2 L38.5 23 L60 22 L42.5 35.5 L49.5 57 L32 43.5 L14.5 57 L21.5 35.5 L4 22 L25.5 23 Z' fill='%2345d888' stroke='%23176339' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
@@ -379,14 +379,14 @@
          * 기본 성경 구절 데이터
          */
         const DEFAULT_VERSES = [
-            { id: 'v1', ref: '요한복음 8:32', lecture: '1강 - 두가지 신 1 / 영의 세계', lectureOrder: 1, text: '진리를 알찌니 진리가 너희를 자유케 하리라' },
-            { id: 'v2', ref: '요한복음 1:1', lecture: '2강 - 두가지 신 2 / 선의 세계', lectureOrder: 1, text: '여호와는 나의 목자시니 내게 부족함이 없으리로다' },
-            { id: 'v3', ref: '잠언 3:5-6', lecture: '2강 - 지혜와 분별', lectureOrder: 2, text: '너는 마음을 다하여 여호와를 신뢰하고 네 명철을 의지하지 말라 너는 범사에 그를 인정하라 그리하면 네 길을 지도하시리라' },
-            { id: 'v4', ref: '이사야 41:10', lecture: '1강 - 창조와 소명', lectureOrder: 2, text: '두려워하지 말라 내가 너와 함께 함이라 놀라지 말라 나는 네 하나님이 됨이라 내가 너를 굳세게 하리라 참으로 너를 도와 주리라' },
-            { id: 'v5', ref: '마태복음 11:28', lecture: '3강 - 목자와 인도하심', lectureOrder: 2, text: '수고하고 무거운 짐 진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라' },
-            { id: 'v6', ref: '요한복음 1:1', lecture: '2강 - 지혜와 분별', lectureOrder: 1, text: '태초에 말씀이 계시니라 이 말씀이 하나님과 함께 계셨으니 이 말씀은 곧 하나님이시니라' },
-            { id: 'v7', ref: '로마서 8:28', lecture: '4강 - 은혜와 소망', lectureOrder: 2, text: '우리가 알거니와 하나님을 사랑하는 자 곧 그의 뜻대로 부르심을 입은 자들에게는 모든 것이 합력하여 선을 이루느니라' },
-            { id: 'v8', ref: '빌립보서 4:13', lecture: '4강 - 은혜와 소망', lectureOrder: 1, text: '내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라' }
+            { id: 'v1', ref: '요한복음 8:32', lecture: '1강 - 두가지 신 1 / 선악 구분', lectureOrder: 1, text: '진리를 알찌니 진리가 너희를 자유케 하리라' },
+            { id: 'v2', ref: '요한복음 1:1', lecture: '2강 - 두가지 신 2 / 선의 세계', lectureOrder: 1, text: '태초에 말씀이 계시니라 이 말씀이 하나님과 함께 계셨으니 이 말씀은 곧 하나님이시니라' },
+            { id: 'v3', ref: '요한복음 6:63', lecture: '3강 - 두가지 신 3 / 절대 악의 정체', lectureOrder: 2, text: '살리는 것은 영이니 육은 무익하니라 내가 너희에게 이른 말이 영이요 생명이라' },
+            { id: 'v4', ref: '요한일서 4:1', lecture: '4강 - 두가지 신 4 / 영을 분별하라', lectureOrder: 2, text: '사랑하는 자들아 영을 다 믿지 말고 오직 영들이 하나님께 속하였나 시험하라 많은 거짓 선지자가 세상에 나왔음이니라' },
+            { id: 'v5', ref: '에베소서 6:12', lecture: '5강 - 쉿! 비밀이야', lectureOrder: 2, text: '우리의 씨름은 혈과 육에 대한 것이 아니요 정사와 권세와 이 어두움의 세상 주관자들과 하늘에 있는 악의 영들에게 대함이라' },
+            { id: 'v6', ref: '요한복음 16:25', lecture: '6강 - 농사 속 천국의 비밀', lectureOrder: 1, text: '이것을 비사로 너희에게 일렀거니와 때가 이르면 다시 비사로 너희에게 이르지 않고 아버지에 대한 것을 밝히 이르리라' },
+            { id: 'v7', ref: '베드로전서 1:23', lecture: '7강 - 너의 마음은? 네가지', lectureOrder: 2, text: '너희가 거듭난 것이 썩어질 씨로 된 것이 아니요 썩지 아니할 씨로 된 것이니 하나님의 살아 있고 항상 있는 말씀으로 되었느니라' },
+            { id: 'v8', ref: '누가복음 8:15', lecture: '8강 - 밥은 먹고 다니니?', lectureOrder: 1, text: '좋은 땅에 있다는 것은 착하고 좋은 마음으로 말씀을 듣고 지키어 인내로 결실하는 자니라' }
         ];
 
         const STORAGE_KEY = 'bible_typing_reborn_v1';
