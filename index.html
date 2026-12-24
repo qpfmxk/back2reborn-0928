@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>BACK TO REBORN</title>
+    <title>BACK TO REBORN - 성경 구절 암기 타자 연습</title>
     <!-- 파비콘: BACK TO REBORN 초록 별 아이콘 -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2 L38.5 23 L60 22 L42.5 35.5 L49.5 57 L32 43.5 L14.5 57 L21.5 35.5 L4 22 L25.5 23 Z' fill='%2345d888' stroke='%23176339' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Noto Sans KR -->
+    <!-- Google Fonts: Montserrat & Noto Sans KR -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,800;0,900;1,800;1,900&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -27,16 +27,17 @@
             color: var(--ink-forest);
         }
 
-        /* BACK TO REBORN 로고: 플랫하고 깔끔한 아웃라인 타이포 */
+        /* BACK TO REBORN 로고: 와이드하고 플랫한 아웃라인 타이포 */
         .logo-outline {
             font-family: 'Montserrat', sans-serif;
-            font-weight: 900;
-            letter-spacing: 0.04em;
+            font-weight: 650;
+            letter-spacing: -0.01em;
             color: #ffffff;
-            -webkit-text-stroke: 1.5px var(--border-forest);
+            -webkit-text-stroke: 1.7px var(--border-forest);
             paint-order: stroke fill;
             display: inline-block;
-            transform: scaleX(1.18);
+            transform: scale(1.20, 0.93);
+            transform-origin: center;
         }
 
         /* 한글 획이 뭉개지지 않도록 깔끔한 그림자 적용 */
@@ -117,15 +118,15 @@
 
         <!-- 상단 로고: BACK TO REBORN -->
         <header class="flex items-center justify-center pt-2 pb-1 select-none">
-            <div class="relative inline-flex flex-col items-center justify-center px-8 py-3">
-                <!-- 글자 뒤 연한 흰색 타원형 그라데이션 도형 -->
-                <div class="absolute inset-0 -z-0 pointer-events-none" style="background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.32) 45%, rgba(255, 255, 255, 0) 75%);"></div>
-                <!-- 오른쪽 상단 뾰족한 초록 별 -->
-                <svg class="absolute -top-1 right-1 w-12 h-12 sm:w-14 sm:h-14 text-[#45d888] rotate-[16deg] pointer-events-none z-0" viewBox="0 0 64 64" fill="currentColor" stroke="#176339" stroke-width="1.5" stroke-linejoin="round">
-                    <path d="M32 2 L38.5 23 L60 22 L42.5 35.5 L49.5 57 L32 43.5 L14.5 57 L21.5 35.5 L4 22 L25.5 23 Z" />
+            <div onclick="location.reload()" title="클릭하여 새로고침" class="relative inline-flex flex-col items-center justify-center px-10 sm:px-14 py-4 sm:py-5 cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all">
+                <!-- 뒤 배경색(#b9f3cd)과 자연스럽게 어우러지며 얇게 퍼지는 흰색 글로우 -->
+                <div class="absolute -inset-x-6 -inset-y-2 rounded-full pointer-events-none z-0" style="background: radial-gradient(ellipse 65% 60% at 50% 50%, rgba(255, 255, 255, 0.92) 0%, rgba(240, 255, 245, 0.55) 42%, rgba(185, 243, 205, 0) 78%);"></div>
+                <!-- 오른쪽 상단 'TO'의 O 글자 뒤에 겹치는 균형 잡힌 정방형 비율의 초록 별 -->
+                <svg class="absolute -top-3 sm:-top-4 right-3 sm:right-5 w-14 h-14 sm:w-16 sm:h-16 rotate-[14deg] pointer-events-none z-0" viewBox="0 0 64 64" fill="#45e898" stroke="#176339" stroke-width="1" stroke-linejoin="round">
+                    <path d="M32 3 L38.8 24.4 L60.5 25.1 L43.0 38.4 L49.6 60 L32 46.8 L14.4 60 L21.0 38.4 L3.5 25.1 L25.2 24.4 Z" />
                 </svg>
-                <span class="logo-outline text-[26px] sm:text-[32px] leading-[1.02] relative z-10">BACK TO</span>
-                <span class="logo-outline text-[26px] sm:text-[32px] leading-[1.02] relative z-10">REBORN</span>
+                <span class="logo-outline text-[24px] sm:text-[32px] leading-[0.94] relative z-10">BACK TO</span>
+                <span class="logo-outline text-[24px] sm:text-[32px] leading-[0.94] relative z-10 tracking-[0.01em] pl-[0.01em]">REBORN</span>
             </div>
         </header>
 
@@ -404,7 +405,7 @@
             { id: 'v22_1', ref: '마태복음 13:47', lecture: '22강 - 물이 바다 덮음 같이 2', lectureOrder: 1, text: '또 천국은 마치 바다에 치고 각종 물고기를 모는 그물과 같으니' },
             { id: 'v22_2', ref: '마태복음 13:48', lecture: '22강 - 물이 바다 덮음 같이 2', lectureOrder: 2, text: '그물에 가득하매 물 가로 끌어 내고 앉아서 좋은 것은 그릇에 담고 못된 것은 내어 버리느니라' },
             { id: 'v23', ref: '시편 119:9',     lecture: '23강 - 혼인잔치집 예복', lectureOrder: 1, text: '청년이 무엇으로 그 행실을 깨끗케 하리이까 주의 말씀을 따라 삼갈 것이니이다' },
-            { id: 'v24', ref: '요한복음 1:1', lecture: '24강 - 정통과 이단 : 그 기준은?', lectureOrder: 1, text: '태초에 말씀이 계시니라 이 말씀이 하나님과 함께 계셨으니 이 말씀은 곧 하나님이시니라' }
+            { id: 'v24', ref: '요한복음 1:1',   lecture: '24강 - 정통과 이단 : 그 기준은?', lectureOrder: 1, text: '태초에 말씀이 계시니라 이 말씀이 하나님과 함께 계셨으니 이 말씀은 곧 하나님이시니라' }
         ];
 
         const STORAGE_KEY = 'bible_typing_reborn_v1';
