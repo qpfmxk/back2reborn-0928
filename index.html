@@ -1289,5 +1289,134 @@
         rebuildOrderedVerses();
         resetPractice();
     </script>
+
+    <!-- Firebase Firestore 실시간 공유 랭킹 연동 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyClY6DhzZlRPNWvMdssMPMF_StdfDp8QZM",
+            authDomain: "back-to-reborn.firebaseapp.com",
+            projectId: "back-to-reborn",
+            storageBucket: "back-to-reborn.firebasestorage.app",
+            messagingSenderId: "734995019791",
+            appId: "1:734995019791:web:db28f5a5b52f0dc0024b7a"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'back-to-reborn';
+        const rankingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'rankings');
+
+        let cloudRankings = { normal: [], hard: [] };
+        let currentUser = null;
+
+        function sortRankings(list) {
+            return list
+                .sort((a, b) => {
+                    if (a.timeMs !== b.timeMs) return a.timeMs - b.timeMs;
+                    return (b.createdAt || 0) - (a.createdAt || 0);
+                })
+                .slice(0, 10);
+        }
+
+        // 기존 localStorage 기반 함수를 Firestore 실시간 데이터로 연결
+        window.loadRankings = function () {
+            if (cloudRankings.normal.length > 0 || cloudRankings.hard.length > 0) {
+                return cloudRankings;
+            }
+            try {
+                const raw = localStorage.getItem(RANKING_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.normal) && Array.isArray(parsed.hard)) return parsed;
+                }
+            } catch (e) {}
+            return cloudRankings;
+        };
+
+        window.addCloudRanking = async function (difficulty, nickname, timeMs, createdAt) {
+            try {
+                await addDoc(rankingsCol, {
+                    difficulty,
+                    nickname,
+                    timeMs,
+                    createdAt,
+                    uid: currentUser ? currentUser.uid : 'guest'
+                });
+            } catch (err) {
+                console.error("랭킹 저장 실패:", err);
+            }
+        };
+
+        // 닉네임 확인 버튼에 클라우드 저장 연결
+        const confirmBtn = document.getElementById('rankNicknameConfirmBtn');
+        if (confirmBtn) {
+            confirmBtn.addEventListener('click', () => {
+                const nick = document.getElementById('rankNicknameInput').value.trim();
+                if (!/^[가-힣]{1,8}$/.test(nick)) return;
+                const diff = state.rankLastResult ? state.rankLastResult.difficulty : state.blindDifficulty;
+                const timeMs = state.rankLastResult ? state.rankLastResult.timeMs : state.rankElapsedMs;
+                window.addCloudRanking(diff, nick, timeMs, Date.now());
+            });
+        }
+
+        async function initFirebaseRanking() {
+            // 익명 인증이 켜져 있으면 로그인 시도 (꺼져 있어도 Firestore 구독은 계속 진행)
+            try {
+                const cred = await signInAnonymously(auth);
+                currentUser = cred.user;
+            } catch (err) {
+                console.warn("Firebase 익명 인증이 비활성화되어 있거나 사용할 수 없습니다. Firestore 직접 연결을 시도합니다:", err.code || err);
+            }
+
+            try {
+                onSnapshot(
+                    rankingsCol,
+                    (snapshot) => {
+                        const normal = [];
+                        const hard = [];
+                        snapshot.forEach((docSnap) => {
+                            const d = docSnap.data();
+                            if (!d || typeof d.timeMs !== 'number' || !d.nickname) return;
+                            const entry = {
+                                nickname: d.nickname,
+                                timeMs: d.timeMs,
+                                createdAt: d.createdAt || 0
+                            };
+                            if (d.difficulty === 'hard') hard.push(entry);
+                            else normal.push(entry);
+                        });
+                        cloudRankings = {
+                            normal: sortRankings(normal),
+                            hard: sortRankings(hard)
+                        };
+                        try {
+                            localStorage.setItem(RANKING_STORAGE_KEY, JSON.stringify(cloudRankings));
+                        } catch (e) {}
+                        const boardPopup = document.getElementById('rankBoardPopup');
+                        if (boardPopup && !boardPopup.classList.contains('hidden')) {
+                            renderRankingBoard(state.rankBoardView);
+                        }
+                    },
+                    (error) => {
+                        console.error("실시간 랭킹 구독 오류:", error);
+                    }
+                );
+            } catch (err) {
+                console.error("Firestore 초기화 오류:", err);
+            }
+        }
+
+        initFirebaseRanking();
+    </script>
 </body>
 </html>
