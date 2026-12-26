@@ -27,7 +27,6 @@
             color: var(--ink-forest);
         }
 
-        /* BACK TO REBORN 로고: 와이드하고 플랫한 아웃라인 타이포 */
         .logo-outline {
             font-family: 'Montserrat', sans-serif;
             font-weight: 650;
@@ -40,7 +39,6 @@
             transform-origin: center;
         }
 
-        /* 한글 획이 뭉개지지 않도록 깔끔한 그림자 적용 */
         .crisp-white-text {
             color: #ffffff;
             text-shadow: 0 1px 0 rgba(15, 61, 36, 0.25);
@@ -51,26 +49,19 @@
             text-shadow: none;
         }
 
-        /* 플레이스홀더는 가독성 중심의 소프트 포레스트 톤 */
         .mint-textarea::placeholder {
             color: rgba(15, 61, 36, 0.52);
             font-weight: 600;
         }
 
-        .tactile-card {
-            box-shadow: none;
-        }
-
-        .tactile-pill {
+        .tactile-card, .tactile-pill {
             box-shadow: none;
         }
 
         .tactile-pill:active {
             transform: translateY(1px);
-            box-shadow: none;
         }
 
-        /* 현재 입력 커서 깜빡임 */
         @keyframes caretBlink {
             0%, 100% { border-bottom-color: #ffffff; box-shadow: 0 2px 0 rgba(255, 255, 255, 0.55); }
             50% { border-bottom-color: transparent; box-shadow: none; }
@@ -83,7 +74,6 @@
             animation: caretBlink 0.95s ease-in-out infinite;
         }
 
-        /* 공백 오타 표시 */
         .space-wrong {
             background-color: #ffe4e6;
             color: #be123c;
@@ -93,7 +83,6 @@
             box-shadow: inset 0 -2px 0 #e11d48;
         }
 
-        /* 입력창 포커스 스타일 */
         .mint-textarea:focus {
             outline: none;
             background-color: #c8f7d9;
@@ -101,13 +90,75 @@
             box-shadow: inset 0 1px 4px rgba(15, 61, 36, 0.12);
         }
 
-        /* 모달 애니메이션 */
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px) scale(0.985); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
         .animate-fade-in {
             animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 랭킹 팝업 전용: -translate-x-1/2 -translate-y-1/2 를 덮어쓰지 않도록 중앙 기준 유지 */
+        @keyframes popupFadeIn {
+            from { opacity: 0; transform: translate(-50%, calc(-50% + 10px)) scale(0.985); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+        .animate-popup-fade-in {
+            animation: popupFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 랭킹 모드: 연한 초록과 진한 초록 색상 반전 */
+        body.ranking-mode {
+            background-color: #45d888;
+        }
+        body.ranking-mode #promptCard {
+            background-color: #b9f3cd;
+        }
+        body.ranking-mode #promptDisplay {
+            color: #0f3d24;
+            text-shadow: none;
+        }
+        body.ranking-mode #statsBar {
+            background-color: #b9f3cd;
+        }
+        body.ranking-mode #typingInput {
+            background-color: #45d888;
+            color: #0f3d24;
+        }
+        body.ranking-mode #typingInput:focus {
+            background-color: #36c979;
+        }
+        body.ranking-mode #typingInput::placeholder {
+            color: rgba(15, 61, 36, 0.65);
+        }
+        body.ranking-mode #sessionProgressBar {
+            background-color: #176339;
+        }
+        body.ranking-mode #currentRef,
+        body.ranking-mode #currentLectureBadge,
+        body.ranking-mode #verseProgressCount {
+            background-color: #45d888;
+            color: #0f3d24;
+        }
+        body.ranking-mode #prevVerseBtn,
+        body.ranking-mode #nextVerseBtn {
+            background-color: #45d888;
+            color: #0f3d24;
+        }
+        body.ranking-mode #prevVerseBtn:hover,
+        body.ranking-mode #nextVerseBtn:hover {
+            background-color: #36c979;
+        }
+        body.ranking-mode #checkAnswerBtn {
+            background-color: #b9f3cd;
+            color: #0f3d24;
+        }
+        body.ranking-mode #checkAnswerBtn:hover {
+            background-color: #9de8b8;
+        }
+        body.ranking-mode #blindDifficultyGroup .difficulty-tab.crisp-pill-active {
+            background-color: #b9f3cd;
+            color: #0f3d24;
         }
     </style>
 </head>
@@ -118,10 +169,8 @@
 
         <!-- 상단 로고: BACK TO REBORN -->
         <header class="flex items-center justify-center pt-2 pb-1 select-none">
-            <div onclick="location.reload()" title="클릭하여 새로고침" class="relative inline-flex flex-col items-center justify-center px-10 sm:px-14 py-4 sm:py-5 cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all">
-                <!-- 뒤 배경색(#b9f3cd)과 자연스럽게 어우러지며 얇게 퍼지는 흰색 글로우 -->
+            <div id="logoHomeBtn" title="클릭하여 기본 모드로 돌아가기" class="relative inline-flex flex-col items-center justify-center px-10 sm:px-14 py-4 sm:py-5 cursor-pointer hover:opacity-90 active:scale-[0.98] transition-all">
                 <div class="absolute -inset-x-6 -inset-y-2 rounded-full pointer-events-none z-0" style="background: radial-gradient(ellipse 65% 60% at 50% 50%, rgba(255, 255, 255, 0.92) 0%, rgba(240, 255, 245, 0.55) 42%, rgba(185, 243, 205, 0) 78%);"></div>
-                <!-- 오른쪽 상단 'TO'의 O 글자 뒤에 겹치는 균형 잡힌 정방형 비율의 초록 별 -->
                 <svg class="absolute -top-3 sm:-top-4 right-3 sm:right-5 w-14 h-14 sm:w-16 sm:h-16 rotate-[14deg] pointer-events-none z-0" viewBox="0 0 64 64" fill="#45e898" stroke="#176339" stroke-width="1" stroke-linejoin="round">
                     <path d="M32 3 L38.8 24.4 L60.5 25.1 L43.0 38.4 L49.6 60 L32 46.8 L14.4 60 L21.0 38.4 L3.5 25.1 L25.2 24.4 Z" />
                 </svg>
@@ -130,11 +179,11 @@
             </div>
         </header>
 
-        <!-- 컨트롤 바: [따라쓰기 | 암기] [성경 순 | 강의 순] ... [소리] [+ 구절] -->
+        <!-- 컨트롤 바 -->
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <!-- 연습 모드 토글 -->
-                <div class="bg-white border border-[#176339] rounded-full p-1 inline-flex items-center tactile-pill">
+                <div id="modeToggleGroup" class="bg-white border border-[#176339] rounded-full p-1 inline-flex items-center tactile-pill">
                     <button data-mode="follow" class="mode-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer bg-[#45d888] border border-[#176339] crisp-pill-active">
                         따라쓰기
                     </button>
@@ -143,8 +192,15 @@
                     </button>
                 </div>
 
+                <!-- 랭킹전 모드 전용 비활성 배지 -->
+                <div id="rankingModeBadge" class="hidden bg-white border border-[#176339] rounded-full p-1 inline-flex items-center tactile-pill select-none pointer-events-none">
+                    <span class="px-5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-[#176339] text-white">
+                        랭킹전
+                    </span>
+                </div>
+
                 <!-- 정렬 순서 토글 -->
-                <div class="bg-white border border-[#176339] rounded-full p-1 inline-flex items-center tactile-pill">
+                <div id="orderToggleGroup" class="bg-white border border-[#176339] rounded-full p-1 inline-flex items-center tactile-pill">
                     <button data-order="canon" class="order-tab px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer bg-[#45d888] border border-[#176339] crisp-pill-active">
                         성경 순
                     </button>
@@ -164,7 +220,7 @@
                 </div>
             </div>
 
-            <!-- 우측: 효과음 토글 + 구절 관리 -->
+            <!-- 우측: 효과음 토글 + 구절 관리 / 랭킹표 -->
             <div class="flex items-center gap-2">
                 <button id="toggleSoundBtn" type="button" aria-pressed="false" title="타자 피드백 소리 전환" class="bg-white border border-[#176339] hover:bg-[#f2fff7] text-[#1b5e39] font-bold text-xs sm:text-sm px-3.5 py-2 rounded-full tactile-pill transition-colors cursor-pointer">
                     소리 OFF
@@ -172,85 +228,152 @@
                 <button id="openManageModalBtn" type="button" class="bg-white border border-[#176339] hover:bg-[#f2fff7] text-[#0f3d24] font-extrabold text-xs sm:text-sm px-5 py-2 rounded-full tactile-pill transition-colors cursor-pointer">
                     + 구절
                 </button>
+                <button id="openRankingBoardBtn" type="button" class="hidden bg-white border border-[#176339] hover:bg-[#f2fff7] text-[#0f3d24] font-extrabold text-xs sm:text-sm px-5 py-2 rounded-full tactile-pill transition-colors cursor-pointer">
+                    랭킹표
+                </button>
             </div>
         </div>
 
-        <!-- 상단 초록 제시문 카드 -->
-        <section class="bg-[#45d888] border border-[#176339] rounded-3xl p-5 sm:p-7 tactile-card flex flex-col gap-3.5">
-            <div class="flex items-center justify-between gap-2 text-[#0f3d24]">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <span id="currentRef" class="font-extrabold text-sm sm:text-base tracking-tight bg-white/40 border border-[#176339] px-3 py-0.5 rounded-full">요한복음 3:16</span>
-                    <span id="currentLectureBadge" class="text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/25 border border-[#176339] text-[#0f3d24]">
-                        2강 · 1번
-                    </span>
+        <!-- 구절 표시 카드 + 입력 카드를 감싸는 래퍼 (랭킹전 작은 창 중앙 기준점) -->
+        <div id="practiceAreaWrapper" class="relative flex flex-col gap-4 sm:gap-5">
+
+            <!-- 상단 초록 제시문 카드 -->
+            <section id="promptCard" class="bg-[#45d888] border border-[#176339] rounded-3xl p-5 sm:p-7 tactile-card flex flex-col gap-3.5 transition-colors">
+                <div class="flex items-center justify-between gap-2 text-[#0f3d24]">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="currentRef" class="font-extrabold text-sm sm:text-base tracking-tight bg-white/40 border border-[#176339] px-3 py-0.5 rounded-full">요한복음 3:16</span>
+                        <span id="currentLectureBadge" class="text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/25 border border-[#176339] text-[#0f3d24]">
+                            2강 · 1번
+                        </span>
+                    </div>
+                    <span id="verseProgressCount" class="font-extrabold text-sm sm:text-base tabular-nums bg-white/40 border border-[#176339] px-2.5 py-0.5 rounded-full">1/8</span>
                 </div>
-                <span id="verseProgressCount" class="font-extrabold text-sm sm:text-base tabular-nums bg-white/40 border border-[#176339] px-2.5 py-0.5 rounded-full">1/8</span>
-            </div>
 
-            <!-- 세션 진행률 바 -->
-            <div class="w-full h-1.5 rounded-full bg-white/35 border border-[#176339] overflow-hidden">
-                <div id="sessionProgressBar" class="h-full bg-white rounded-full transition-all duration-300" style="width: 12.5%"></div>
-            </div>
+                <!-- 세션 진행률 바 -->
+                <div class="w-full h-1.5 rounded-full bg-white/35 border border-[#176339] overflow-hidden">
+                    <div id="sessionProgressBar" class="h-full bg-white rounded-full transition-all duration-300" style="width: 12.5%"></div>
+                </div>
 
-            <!-- 본문 제시 영역 -->
-            <div id="promptDisplay" class="crisp-white-text text-xl sm:text-[26px] font-bold leading-[1.7] tracking-wide min-h-[4.6rem] break-keep select-none py-1">
-                <!-- JS 렌더링 -->
-            </div>
+                <!-- 본문 제시 영역 -->
+                <div id="promptDisplay" class="crisp-white-text text-xl sm:text-[26px] font-bold leading-[1.7] tracking-wide min-h-[4.6rem] break-keep select-none py-1"></div>
 
-            <!-- 암기 모드 전용: 원문 잠깐 보기 버튼 -->
-            <div id="blindControls" class="hidden flex items-center justify-end gap-2 pt-0.5">
-                <button id="togglePeekBtn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/95 hover:bg-white text-[#176339] border border-[#176339]/40 transition-colors cursor-pointer">
-                    원문 잠깐 보기
+                <!-- 암기 모드 전용: 원문 잠깐 보기 버튼 -->
+                <div id="blindControls" class="hidden flex items-center justify-end gap-2 pt-0.5">
+                    <button id="togglePeekBtn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/95 hover:bg-white text-[#176339] border border-[#176339]/40 transition-colors cursor-pointer">
+                        원문 잠깐 보기
+                    </button>
+                </div>
+            </section>
+
+            <!-- 하단 흰색 카드 (통계 바 + 민트색 입력창) -->
+            <section class="bg-white rounded-3xl border border-[#176339] p-3.5 sm:p-4 tactile-card flex flex-col gap-3">
+                <!-- 통계 알약 바 (일반 모드) -->
+                <div id="statsBar" class="bg-[#45d888] border border-[#176339] rounded-2xl sm:rounded-full px-4 sm:px-6 py-2.5 grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[#0f3d24] text-xs sm:text-sm font-extrabold tabular-nums transition-colors">
+                    <span class="flex items-center justify-between sm:justify-start gap-1.5"><span>정확도</span><span id="statAccuracy" class="bg-white/60 border border-[#176339] px-2 py-0.5 rounded-full">100%</span></span>
+                    <span class="flex items-center justify-between sm:justify-start gap-1.5"><span>현재 타수</span><span id="statSpeed" class="bg-white/60 border border-[#176339] px-2 py-0.5 rounded-full">0타</span></span>
+                    <span class="flex items-center justify-between sm:justify-start gap-1.5"><span>오타 수</span><span id="statErrors" class="bg-white/60 border border-[#176339] px-2 py-0.5 rounded-full">0개</span></span>
+                    <span class="flex items-center justify-between sm:justify-start gap-1.5"><span>맞은 개수</span><span id="statCorrect" class="bg-white/60 border border-[#176339] px-2 py-0.5 rounded-full">0개</span></span>
+                    <span class="col-span-2 sm:col-span-1 flex items-center justify-between sm:justify-start gap-1.5"><span>틀린 개수</span><span id="statWrong" class="bg-white/60 border border-[#176339] px-2 py-0.5 rounded-full">0개</span></span>
+                </div>
+
+                <!-- 랭킹 모드 전용 통계 바: 오타 수(좌) + 시간 타이머(우) -->
+                <div id="rankingStatsBar" class="hidden bg-[#b9f3cd] border border-[#176339] rounded-full px-5 sm:px-6 py-2.5 flex items-center justify-between text-[#0f3d24] text-xs sm:text-sm font-extrabold tabular-nums">
+                    <span class="flex items-center gap-2"><span>오타 수</span><span id="rankStatErrors" class="bg-white/80 border border-[#176339] px-2.5 py-0.5 rounded-full">0개</span></span>
+                    <span class="flex items-center gap-2"><span>시간</span><span id="rankStatTimer" class="bg-white/80 border border-[#176339] px-3 py-0.5 rounded-full font-mono">00:00.0</span></span>
+                </div>
+
+                <!-- 입력 영역 -->
+                <textarea
+                    id="typingInput"
+                    rows="4"
+                    placeholder="여기에 입력하세요"
+                    class="mint-textarea w-full bg-[#b9f3cd] border border-[#176339] rounded-2xl p-4 sm:p-5 text-lg sm:text-xl font-bold text-[#0f3d24] leading-[1.7] resize-none transition-all"
+                    spellcheck="false"
+                    autocomplete="off"
+                ></textarea>
+
+                <!-- 하단 보조 버튼 줄 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1 pt-0.5">
+                    <div class="flex items-center gap-2">
+                        <button id="prevVerseBtn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#e7fbef] hover:bg-[#cff5df] text-[#176339] border border-[#176339] transition-colors cursor-pointer">
+                            ← 이전
+                        </button>
+                        <button id="nextVerseBtn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#e7fbef] hover:bg-[#cff5df] text-[#176339] border border-[#176339] transition-colors cursor-pointer">
+                            다음 →
+                        </button>
+                    </div>
+
+                    <span class="hidden md:inline text-[11px] font-medium text-[#1b5e39]/75">
+                        Enter로 제출 · Shift+Enter 줄바꿈 · Esc 모달 닫기
+                    </span>
+
+                    <div class="flex items-center gap-2">
+                        <button id="resetPracticeBtn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 border border-[#176339] transition-colors cursor-pointer">
+                            다시 쓰기
+                        </button>
+                        <button id="checkAnswerBtn" type="button" class="hidden px-4 py-1.5 rounded-full text-xs font-bold bg-[#45d888] hover:bg-[#2fc273] text-white border border-[#176339] transition-colors cursor-pointer">
+                            정답 확인
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 랭킹전 전용 작은 팝업 1: 오타 안내창 (200x140) -->
+            <div id="rankTypoPopup" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[200px] h-[140px] bg-white border-2 border-[#176339] rounded-2xl shadow-xl p-3 flex flex-col items-center justify-between text-center animate-popup-fade-in">
+                <div class="text-rose-600 font-extrabold text-sm mt-1">오타가 있습니다!</div>
+                <p class="text-[11px] font-semibold text-[#0f3d24] leading-snug break-keep">
+                    공백 포함 오타가 없어야<br>다음 성구로 넘어갑니다.
+                </p>
+                <button id="closeRankTypoPopupBtn" type="button" class="w-full py-1.5 rounded-full bg-[#45d888] border border-[#176339] text-white text-xs font-bold cursor-pointer">
+                    확인
                 </button>
             </div>
-        </section>
 
-        <!-- 하단 흰색 카드 (통계 바 + 민트색 입력창) -->
-        <section class="bg-white rounded-3xl border border-[#176339] p-3.5 sm:p-4 tactile-card flex flex-col gap-3">
-            <!-- 통계 알약 바 -->
-            <div class="bg-[#45d888] border border-[#176339] rounded-2xl sm:rounded-full px-4 sm:px-6 py-2.5 grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[#0f3d24] text-xs sm:text-sm font-extrabold tabular-nums">
-                <span class="flex items-center justify-between sm:justify-start gap-1.5"><span>정확도</span><span id="statAccuracy" class="bg-white/60 border border-[#176339] px-2 py-0.5 rounded-full">100%</span></span>
-                <span class="flex items-center justify-between sm:justify-start gap-1.5"><span>현재 타수</span><span id="statSpeed" class="bg-white/60 border border-[#176339] px-2 py-0.5 rounded-full">0타</span></span>
-                <span class="flex items-center justify-between sm:justify-start gap-1.5"><span>오타 수</span><span id="statErrors" class="bg-white/60 border border-[#176339] px-2 py-0.5 rounded-full">0개</span></span>
-                <span class="flex items-center justify-between sm:justify-start gap-1.5"><span>맞은 개수</span><span id="statCorrect" class="bg-white/60 border border-[#176339] px-2 py-0.5 rounded-full">0개</span></span>
-                <span class="col-span-2 sm:col-span-1 flex items-center justify-between sm:justify-start gap-1.5"><span>틀린 개수</span><span id="statWrong" class="bg-white/60 border border-[#176339] px-2 py-0.5 rounded-full">0개</span></span>
-            </div>
-
-            <!-- 입력 영역 -->
-            <textarea
-                id="typingInput"
-                rows="4"
-                placeholder="여기에 입력하세요"
-                class="mint-textarea w-full bg-[#b9f3cd] border border-[#176339] rounded-2xl p-4 sm:p-5 text-lg sm:text-xl font-bold text-[#0f3d24] leading-[1.7] resize-none transition-all"
-                spellcheck="false"
-                autocomplete="off"
-            ></textarea>
-
-            <!-- 하단 보조 버튼 줄 -->
-            <div class="flex flex-wrap items-center justify-between gap-2 px-1 pt-0.5">
-                <div class="flex items-center gap-2">
-                    <button id="prevVerseBtn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#e7fbef] hover:bg-[#cff5df] text-[#176339] border border-[#176339] transition-colors cursor-pointer">
-                        ← 이전
-                    </button>
-                    <button id="nextVerseBtn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#e7fbef] hover:bg-[#cff5df] text-[#176339] border border-[#176339] transition-colors cursor-pointer">
-                        다음 →
-                    </button>
+            <!-- 랭킹전 전용 작은 팝업 2: 결과창 (275x400) -->
+            <div id="rankResultPopup" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[275px] h-[400px] bg-white border-2 border-[#176339] rounded-2xl shadow-xl p-5 flex flex-col items-center justify-between text-center animate-popup-fade-in">
+                <div id="rankResultTitle" class="text-sm font-extrabold text-[#176339] mt-2">랭킹전 완료</div>
+                <div class="flex flex-col items-center gap-6 my-auto">
+                    <div id="rankResultBigText" class="text-6xl font-black text-[#176339] leading-tight tabular-nums">1위</div>
+                    <div id="rankResultSubText" class="text-base font-bold text-[#0f3d24] tabular-nums mt-2">00:00.0</div>
                 </div>
-
-                <span class="hidden md:inline text-[11px] font-medium text-[#1b5e39]/75">
-                    Enter로 제출 · Shift+Enter 줄바꿈 · Esc 모달 닫기
-                </span>
-
-                <div class="flex items-center gap-2">
-                    <button id="resetPracticeBtn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 border border-[#176339] transition-colors cursor-pointer">
-                        다시 쓰기
+                <div class="w-full flex flex-col items-center gap-2">
+                    <button id="rankRetryBtn" type="button" class="hidden w-full py-2.5 rounded-full bg-[#45d888] border border-[#176339] text-white text-sm font-bold cursor-pointer">
+                        재시도
                     </button>
-                    <button id="checkAnswerBtn" type="button" class="hidden px-4 py-1.5 rounded-full text-xs font-bold bg-[#45d888] hover:bg-[#2fc273] text-white border border-[#176339] transition-colors cursor-pointer">
-                        정답 확인
-                    </button>
+                    <div class="w-full flex justify-end">
+                        <button id="rankToNicknameBtn" type="button" class="hidden px-5 py-2 rounded-full bg-[#176339] text-white text-xs font-bold cursor-pointer">
+                            다음
+                        </button>
+                    </div>
                 </div>
             </div>
-        </section>
+
+            <!-- 랭킹전 전용 작은 팝업 3: 닉네임 입력창 (275x400) -->
+            <div id="rankNicknamePopup" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[275px] h-[400px] bg-white border-2 border-[#176339] rounded-2xl shadow-xl p-5 flex flex-col items-center justify-between text-center animate-popup-fade-in">
+                <div class="text-sm font-extrabold text-[#176339] mt-2">닉네임 입력</div>
+                <div class="w-full flex flex-col items-center gap-2.5 my-auto">
+                    <input id="rankNicknameInput" type="text" maxlength="8" placeholder="한글 1~8자" class="w-full px-3 py-2.5 rounded-xl border border-[#176339] bg-[#F4FFF8] text-center text-base font-bold text-[#0f3d24] focus:outline-none">
+                    <p id="rankNicknameError" class="text-xs font-bold text-rose-600 min-h-[1.5rem] leading-tight break-keep"></p>
+                </div>
+                <button id="rankNicknameConfirmBtn" type="button" class="w-full py-2.5 rounded-full bg-[#45d888] border border-[#176339] text-white text-sm font-bold cursor-pointer">
+                    확인
+                </button>
+            </div>
+
+            <!-- 랭킹전 전용 작은 팝업 4: 랭킹표 (275x400) -->
+            <div id="rankBoardPopup" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[275px] h-[400px] bg-white border-2 border-[#176339] rounded-2xl shadow-xl p-4 flex flex-col animate-popup-fade-in">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="rankBoardTitle" class="text-sm font-extrabold text-[#176339]">노멀 랭킹</span>
+                    <button id="closeRankBoardBtn" type="button" class="w-6 h-6 rounded-full hover:bg-gray-100 text-[#0f3d24] text-sm font-bold flex items-center justify-center cursor-pointer">✕</button>
+                </div>
+                <div class="flex items-center gap-1 bg-[#F4FFF8] border border-[#176339] rounded-full p-0.5 mb-2.5">
+                    <button type="button" data-board-diff="normal" class="rank-board-tab flex-1 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer bg-[#45d888] text-white">노멀</button>
+                    <button type="button" data-board-diff="hard" class="rank-board-tab flex-1 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer text-[#0f3d24] hover:bg-[#e7fbef]">하드</button>
+                </div>
+                <div id="rankBoardList" class="flex-1 overflow-y-auto flex flex-col gap-1.5 pr-0.5 text-xs font-bold tabular-nums"></div>
+            </div>
+
+        </div> <!-- /#practiceAreaWrapper -->
     </div>
 
     <!-- 결과 요약 모달 -->
@@ -285,9 +408,7 @@
 
             <div class="rounded-2xl bg-[#F4FFF8] border border-[#B9F3CD] p-4 space-y-3 text-sm">
                 <div class="text-xs font-bold text-[#1E7A46] mb-1">구절별 입력 비교 (빨강: 오타/누락)</div>
-                <div id="modalSessionList" class="space-y-3 max-h-[42vh] overflow-y-auto pr-1">
-                    <!-- JS 렌더링 -->
-                </div>
+                <div id="modalSessionList" class="space-y-3 max-h-[42vh] overflow-y-auto pr-1"></div>
             </div>
 
             <div class="flex items-center justify-end gap-2.5">
@@ -312,7 +433,6 @@
                 <button id="closeManageModalBtn" type="button" class="p-2 rounded-full hover:bg-gray-100 text-gray-500 hover:text-gray-800 cursor-pointer">✕</button>
             </div>
 
-            <!-- 단일 구절 추가 폼 -->
             <form id="addVerseForm" class="bg-[#F4FFF8] border border-[#176339] rounded-2xl p-4 flex flex-col gap-3">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <input id="newVerseRef" type="text" placeholder="장절 (예: 요한복음 3:16)" required class="px-3.5 py-2 rounded-xl bg-white border border-[#176339] text-sm font-semibold focus:outline-none">
@@ -337,10 +457,7 @@
                 <p id="formMessage" class="text-xs font-bold text-[#176339] min-h-[1rem]"></p>
             </form>
 
-            <!-- 등록된 구절 목록 -->
-            <div id="manageVerseList" class="space-y-2 max-h-[34vh] overflow-y-auto pr-1">
-                <!-- JS 렌더링 -->
-            </div>
+            <div id="manageVerseList" class="space-y-2 max-h-[34vh] overflow-y-auto pr-1"></div>
 
             <div class="flex items-center justify-between gap-2 pt-1">
                 <button id="restoreDefaultsBtn" type="button" class="px-4 py-2 rounded-full text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 border border-[#176339] cursor-pointer">기본 구절 복원</button>
@@ -350,9 +467,6 @@
     </div>
 
     <script>
-        /**
-         * 성경 정경 순서 (창세기 ~ 요한계시록)
-         */
         const BIBLE_BOOK_ORDER = [
             '창세기','출애굽기','레위기','민수기','신명기','여호수아','사사기','룻기','사무엘상','사무엘하',
             '열왕기상','열왕기하','역대상','역대하','에스라','느헤미야','에스더','욥기','시편','잠언',
@@ -376,9 +490,6 @@
             '요일':'요한일서','요이':'요한이서','요삼':'요한삼서','유':'유다서','계':'요한계시록'
         };
 
-        /**
-         * 기본 성경 구절 데이터
-         */
         const DEFAULT_VERSES = [
             { id: 'v1', ref: '요한복음 8:32', lecture: '1강 - 두가지 신 1 / 선악 구분', lectureOrder: 1, text: '진리를 알찌니 진리가 너희를 자유케 하리라' },
             { id: 'v2', ref: '요한복음 1:1', lecture: '2강 - 두가지 신 2 / 선의 세계', lectureOrder: 1, text: '태초에 말씀이 계시니라 이 말씀이 하나님과 함께 계셨으니 이 말씀은 곧 하나님이시니라' },
@@ -409,14 +520,21 @@
         ];
 
         const STORAGE_KEY = 'bible_typing_reborn_v1';
+        const RANKING_STORAGE_KEY = 'bible_typing_ranking_v1';
 
         const state = {
             verses: [],
             orderedVerses: [],
             currentIndex: 0,
-            mode: 'follow',           // 'follow' | 'blind'
-            orderMode: 'canon',       // 'canon' | 'lecture'
-            blindDifficulty: 'normal', // 'normal' | 'hard'
+            mode: 'follow',
+            orderMode: 'canon',
+            blindDifficulty: 'normal',
+            isRankingMode: false,
+            rankTimerStart: null,
+            rankElapsedMs: 0,
+            rankTimerInterval: null,
+            rankLastResult: null,
+            rankBoardView: 'normal',
             soundEnabled: false,
             isComposing: false,
             isPeeking: false,
@@ -424,19 +542,44 @@
             startTime: null,
             timerInterval: null,
             audioCtx: null,
-            sessionResults: []        // 구절별 제출 결과 누적
+            sessionResults: []
         };
 
         const el = {
+            logoHomeBtn: document.getElementById('logoHomeBtn'),
             currentRef: document.getElementById('currentRef'),
             currentLectureBadge: document.getElementById('currentLectureBadge'),
             verseProgressCount: document.getElementById('verseProgressCount'),
             sessionProgressBar: document.getElementById('sessionProgressBar'),
             promptDisplay: document.getElementById('promptDisplay'),
+            modeToggleGroup: document.getElementById('modeToggleGroup'),
+            rankingModeBadge: document.getElementById('rankingModeBadge'),
+            orderToggleGroup: document.getElementById('orderToggleGroup'),
             blindDifficultyGroup: document.getElementById('blindDifficultyGroup'),
             blindControls: document.getElementById('blindControls'),
             togglePeekBtn: document.getElementById('togglePeekBtn'),
             toggleSoundBtn: document.getElementById('toggleSoundBtn'),
+            openRankingBoardBtn: document.getElementById('openRankingBoardBtn'),
+            statsBar: document.getElementById('statsBar'),
+            rankingStatsBar: document.getElementById('rankingStatsBar'),
+            rankStatErrors: document.getElementById('rankStatErrors'),
+            rankStatTimer: document.getElementById('rankStatTimer'),
+            rankTypoPopup: document.getElementById('rankTypoPopup'),
+            closeRankTypoPopupBtn: document.getElementById('closeRankTypoPopupBtn'),
+            rankResultPopup: document.getElementById('rankResultPopup'),
+            rankResultTitle: document.getElementById('rankResultTitle'),
+            rankResultBigText: document.getElementById('rankResultBigText'),
+            rankResultSubText: document.getElementById('rankResultSubText'),
+            rankRetryBtn: document.getElementById('rankRetryBtn'),
+            rankToNicknameBtn: document.getElementById('rankToNicknameBtn'),
+            rankNicknamePopup: document.getElementById('rankNicknamePopup'),
+            rankNicknameInput: document.getElementById('rankNicknameInput'),
+            rankNicknameError: document.getElementById('rankNicknameError'),
+            rankNicknameConfirmBtn: document.getElementById('rankNicknameConfirmBtn'),
+            rankBoardPopup: document.getElementById('rankBoardPopup'),
+            rankBoardTitle: document.getElementById('rankBoardTitle'),
+            rankBoardList: document.getElementById('rankBoardList'),
+            closeRankBoardBtn: document.getElementById('closeRankBoardBtn'),
             typingInput: document.getElementById('typingInput'),
             statAccuracy: document.getElementById('statAccuracy'),
             statSpeed: document.getElementById('statSpeed'),
@@ -493,16 +636,13 @@
                 if (!AudioContextClass) return;
                 if (!state.audioCtx) state.audioCtx = new AudioContextClass();
                 if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
-
                 const osc = state.audioCtx.createOscillator();
                 const gain = state.audioCtx.createGain();
                 osc.type = isError ? 'triangle' : 'sine';
                 osc.frequency.value = isError ? 190 : 620;
-
                 const now = state.audioCtx.currentTime;
                 gain.gain.setValueAtTime(0.035, now);
                 gain.gain.exponentialRampToValueAtTime(0.0008, now + (isError ? 0.11 : 0.045));
-
                 osc.connect(gain);
                 gain.connect(state.audioCtx.destination);
                 osc.start(now);
@@ -541,9 +681,7 @@
                         return;
                     }
                 }
-            } catch (e) {
-                console.warn('localStorage 불러오기 실패 (미리보기 샌드박스 환경일 수 있음):', e);
-            }
+            } catch (e) {}
             state.verses = DEFAULT_VERSES.map(v => ({ ...v }));
         }
 
@@ -552,7 +690,6 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state.verses));
                 return true;
             } catch (e) {
-                console.warn('localStorage 저장 실패:', e);
                 return false;
             }
         }
@@ -577,16 +714,161 @@
                 });
             }
             state.orderedVerses = list;
-            if (state.currentIndex >= state.orderedVerses.length) {
-                state.currentIndex = 0;
-            }
+            if (state.currentIndex >= state.orderedVerses.length) state.currentIndex = 0;
         }
 
         function getCurrentVerse() {
             return state.orderedVerses[state.currentIndex] || state.verses[0];
         }
 
+        function formatRankTime(ms) {
+            const totalSec = Math.floor(ms / 1000);
+            const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const secs = String(totalSec % 60).padStart(2, '0');
+            const tenths = Math.floor((ms % 1000) / 100);
+            return `${mins}:${secs}.${tenths}`;
+        }
+
+        function updateRankTimerDisplay() {
+            if (!state.rankTimerStart) {
+                el.rankStatTimer.textContent = '00:00.0';
+                return;
+            }
+            el.rankStatTimer.textContent = formatRankTime(Date.now() - state.rankTimerStart);
+        }
+
+        function loadRankings() {
+            try {
+                const raw = localStorage.getItem(RANKING_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.normal) && Array.isArray(parsed.hard)) return parsed;
+                }
+            } catch (e) {}
+            return { normal: [], hard: [] };
+        }
+
+        function saveRankings(data) {
+            try {
+                localStorage.setItem(RANKING_STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {}
+        }
+
+        function closeAllRankPopups() {
+            el.rankTypoPopup.classList.add('hidden');
+            el.rankResultPopup.classList.add('hidden');
+            el.rankNicknamePopup.classList.add('hidden');
+            el.rankBoardPopup.classList.add('hidden');
+        }
+
+        function renderRankingBoard(diffOverride) {
+            const data = loadRankings();
+            const diff = diffOverride || state.rankBoardView || state.blindDifficulty;
+            state.rankBoardView = diff;
+            const list = (data[diff] || []).slice(0, 10);
+            el.rankBoardTitle.textContent = diff === 'hard' ? '하드 랭킹' : '노멀 랭킹';
+            document.querySelectorAll('.rank-board-tab').forEach(btn => {
+                const isActive = btn.dataset.boardDiff === diff;
+                btn.classList.toggle('bg-[#45d888]', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('text-[#0f3d24]', !isActive);
+                btn.classList.toggle('hover:bg-[#e7fbef]', !isActive);
+            });
+            if (list.length === 0) {
+                el.rankBoardList.innerHTML = `<div class="text-center text-gray-400 py-10 text-xs">등록된 기록이<br>없습니다.</div>`;
+                return;
+            }
+            el.rankBoardList.innerHTML = list.map((item, i) => `
+                <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg ${i < 3 ? 'bg-[#E7FBEF] border border-[#8AE6B0]' : 'bg-gray-50'}">
+                    <span class="truncate text-[#0f3d24]">${i + 1}. ${escapeHtml(item.nickname)}</span>
+                    <span class="shrink-0 font-mono text-[#176339] ml-2">${formatRankTime(item.timeMs)}</span>
+                </div>
+            `).join('');
+        }
+
+        function enterRankingMode() {
+            state.isRankingMode = true;
+            state.mode = 'blind';
+            state.orderMode = 'lecture';
+            state.soundEnabled = true;
+            state.currentIndex = 0;
+            state.sessionResults = [];
+            state.rankTimerStart = null;
+            state.rankElapsedMs = 0;
+            clearInterval(state.rankTimerInterval);
+            state.rankTimerInterval = null;
+
+            document.body.classList.add('ranking-mode');
+
+            el.modeToggleGroup.classList.add('hidden');
+            el.orderToggleGroup.classList.add('hidden');
+            el.rankingModeBadge.classList.remove('hidden');
+            el.toggleSoundBtn.classList.add('hidden');
+            el.openManageModalBtn.classList.add('hidden');
+            el.openRankingBoardBtn.classList.remove('hidden');
+
+            el.statsBar.classList.add('hidden');
+            el.statsBar.style.display = 'none';
+            el.rankingStatsBar.classList.remove('hidden');
+            el.rankingStatsBar.style.display = 'flex';
+            el.rankStatTimer.textContent = '00:00.0';
+            el.rankStatErrors.textContent = '0개';
+
+            state.orderedVerses = DEFAULT_VERSES.map(v => ({ ...v })).sort((a, b) => {
+                const lecDiff = parseLectureNum(a.lecture) - parseLectureNum(b.lecture);
+                if (lecDiff !== 0) return lecDiff;
+                return (a.lectureOrder || 1) - (b.lectureOrder || 1);
+            });
+
+            closeAllRankPopups();
+            prevInputLen = 0;
+            resetPractice();
+            el.typingInput.focus();
+        }
+
+        function exitRankingMode() {
+            state.isRankingMode = false;
+            state.rankTimerStart = null;
+            state.rankElapsedMs = 0;
+            clearInterval(state.rankTimerInterval);
+            state.rankTimerInterval = null;
+            state.soundEnabled = false;
+            state.currentIndex = 0;
+            state.sessionResults = [];
+
+            document.body.classList.remove('ranking-mode');
+
+            el.modeToggleGroup.classList.remove('hidden');
+            el.orderToggleGroup.classList.remove('hidden');
+            el.rankingModeBadge.classList.add('hidden');
+            el.toggleSoundBtn.classList.remove('hidden');
+            el.toggleSoundBtn.setAttribute('aria-pressed', 'false');
+            el.toggleSoundBtn.textContent = '소리 OFF';
+            el.toggleSoundBtn.classList.remove('bg-[#e7fbef]');
+            el.toggleSoundBtn.classList.add('bg-white/90');
+            el.openManageModalBtn.classList.remove('hidden');
+            el.openRankingBoardBtn.classList.add('hidden');
+
+            el.statsBar.classList.remove('hidden');
+            el.statsBar.style.display = '';
+            el.rankingStatsBar.classList.add('hidden');
+            el.rankingStatsBar.style.display = 'none';
+
+            closeAllRankPopups();
+            rebuildOrderedVerses();
+            prevInputLen = 0;
+            resetPractice();
+            el.typingInput.focus();
+        }
+
         function startTimerIfNeeded() {
+            if (state.isRankingMode) {
+                if (!state.rankTimerStart && !state.isFinished) {
+                    state.rankTimerStart = Date.now();
+                    state.rankTimerInterval = setInterval(updateRankTimerDisplay, 100);
+                }
+                return;
+            }
             if (state.startTime || state.isFinished) return;
             state.startTime = Date.now();
             state.timerInterval = setInterval(updateStats, 500);
@@ -599,9 +881,9 @@
 
             if (state.mode === 'blind' && !state.isPeeking) {
                 if (state.blindDifficulty === 'hard') {
-                    el.promptDisplay.innerHTML = `<span class="text-white/90 text-lg sm:text-xl">성구 주소와 본문이 모두 가려져 있습니다. <strong>${escapeHtml(current.lecture || '강의 미지정')} · ${current.lectureOrder || 1}번</strong> 핵심 말씀을 암기하여 입력해 보세요.</span>`;
+                    el.promptDisplay.innerHTML = `<span class="${state.isRankingMode ? 'text-[#0f3d24]' : 'text-white/90'} text-lg sm:text-xl">성구 주소와 본문이 모두 가려져 있습니다. <strong>${escapeHtml(current.lecture || '강의 미지정')} · ${current.lectureOrder || 1}번</strong> 핵심 말씀을 암기하여 입력해 보세요.</span>`;
                 } else {
-                    el.promptDisplay.innerHTML = `<span class="text-white/85 text-lg sm:text-xl">본문이 가려져 있습니다. <strong>${escapeHtml(current.ref)}</strong> 말씀을 암기하여 입력해 보세요.</span>`;
+                    el.promptDisplay.innerHTML = `<span class="${state.isRankingMode ? 'text-[#0f3d24]' : 'text-white/85'} text-lg sm:text-xl">본문이 가려져 있습니다. <strong>${escapeHtml(current.ref)}</strong> 말씀을 암기하여 입력해 보세요.</span>`;
                 }
                 return;
             }
@@ -610,7 +892,6 @@
             for (let i = 0; i < target.length; i++) {
                 const tChar = target[i];
                 const dChar = tChar === ' ' ? ' ' : escapeHtml(tChar);
-
                 if (i < input.length) {
                     const isLastComposing = state.isComposing && i === input.length - 1;
                     if (isLastComposing) {
@@ -635,18 +916,14 @@
             const target = getCurrentVerse().text;
             const input = el.typingInput.value;
             const compareLen = state.isComposing ? Math.max(0, input.length - 1) : input.length;
-
-            let correct = 0;
-            let errors = 0;
+            let correct = 0, errors = 0;
             for (let i = 0; i < compareLen; i++) {
                 if (input[i] === target[i]) correct++;
                 else errors++;
             }
-
             const accuracy = compareLen > 0 ? Math.round((correct / compareLen) * 100) : 100;
             const elapsedMinutes = state.startTime ? (Date.now() - state.startTime) / 60000 : 0;
             const speed = elapsedMinutes > 0.01 ? Math.round((correct * 2.5) / elapsedMinutes) : 0;
-
             const submittedResults = state.sessionResults.filter(Boolean);
             const passedVerses = submittedResults.filter(r => r.errors === 0).length;
             const failedVerses = submittedResults.filter(r => r.errors > 0).length;
@@ -656,7 +933,9 @@
             el.statErrors.textContent = `${errors}개`;
             el.statCorrect.textContent = `${passedVerses}개`;
             el.statWrong.textContent = `${failedVerses}개`;
+            if (state.isRankingMode) el.rankStatErrors.textContent = `${errors}개`;
         }
+
         function resetPractice() {
             clearInterval(state.timerInterval);
             state.timerInterval = null;
@@ -669,8 +948,7 @@
             el.currentRef.textContent = isHardBlind ? '성구 주소 숨김' : current.ref;
             el.currentLectureBadge.textContent = `${current.lecture || '강의 미지정'} · ${current.lectureOrder || 1}번`;
             el.verseProgressCount.textContent = `${state.currentIndex + 1}/${state.orderedVerses.length}`;
-            const pct = ((state.currentIndex + 1) / Math.max(1, state.orderedVerses.length)) * 100;
-            el.sessionProgressBar.style.width = `${pct.toFixed(1)}%`;
+            el.sessionProgressBar.style.width = `${(((state.currentIndex + 1) / Math.max(1, state.orderedVerses.length)) * 100).toFixed(1)}%`;
 
             el.typingInput.value = '';
             el.typingInput.disabled = false;
@@ -686,15 +964,17 @@
                 el.checkAnswerBtn.classList.add('hidden');
             }
 
-            const submittedResults = state.sessionResults.filter(Boolean);
-            const passedVerses = submittedResults.filter(r => r.errors === 0).length;
-            const failedVerses = submittedResults.filter(r => r.errors > 0).length;
+            if (state.isRankingMode) {
+                el.blindControls.classList.add('hidden');
+                el.rankStatErrors.textContent = '0개';
+            }
 
+            const submittedResults = state.sessionResults.filter(Boolean);
             el.statAccuracy.textContent = '100%';
             el.statSpeed.textContent = '0타';
             el.statErrors.textContent = '0개';
-            el.statCorrect.textContent = `${passedVerses}개`;
-            el.statWrong.textContent = `${failedVerses}개`;
+            el.statCorrect.textContent = `${submittedResults.filter(r => r.errors === 0).length}개`;
+            el.statWrong.textContent = `${submittedResults.filter(r => r.errors > 0).length}개`;
 
             renderPrompt();
         }
@@ -703,19 +983,15 @@
             const maxLen = Math.max(target.length, input.length);
             let html = '';
             for (let i = 0; i < maxLen; i++) {
-                const tChar = target[i];
-                const iChar = input[i];
+                const tChar = target[i], iChar = input[i];
                 if (iChar === undefined) {
-                    const missing = tChar === ' ' ? '&nbsp;' : escapeHtml(tChar);
-                    html += `<span class="bg-rose-100 text-rose-600 rounded px-0.5 line-through">${missing}</span>`;
+                    html += `<span class="bg-rose-100 text-rose-600 rounded px-0.5 line-through">${tChar === ' ' ? '&nbsp;' : escapeHtml(tChar)}</span>`;
                 } else if (tChar === undefined) {
                     html += `<span class="bg-rose-200 text-rose-700 rounded px-0.5">${escapeHtml(iChar)}</span>`;
                 } else if (iChar === tChar) {
                     html += `<span class="text-[#124E2A]">${tChar === ' ' ? ' ' : escapeHtml(iChar)}</span>`;
                 } else {
-                    html += tChar === ' '
-                        ? `<span class="space-wrong">&nbsp;</span>`
-                        : `<span class="bg-rose-100 text-rose-600 rounded px-0.5 font-bold">${escapeHtml(iChar)}</span>`;
+                    html += tChar === ' ' ? `<span class="space-wrong">&nbsp;</span>` : `<span class="bg-rose-100 text-rose-600 rounded px-0.5 font-bold">${escapeHtml(iChar)}</span>`;
                 }
             }
             return html;
@@ -723,38 +999,66 @@
 
         function finishPractice() {
             if (state.isFinished) return;
-            state.isFinished = true;
-            clearInterval(state.timerInterval);
-
             const current = getCurrentVerse();
             const target = current.text;
             const input = el.typingInput.value;
-            const maxLen = Math.max(target.length, input.length);
 
-            let correct = 0;
-            let errors = 0;
+            if (state.isRankingMode) {
+                if (input !== target) {
+                    el.rankTypoPopup.classList.remove('hidden');
+                    return;
+                }
+                el.rankTypoPopup.classList.add('hidden');
+                if (state.currentIndex < state.orderedVerses.length - 1) {
+                    state.currentIndex += 1;
+                    prevInputLen = 0;
+                    resetPractice();
+                    el.typingInput.focus();
+                    return;
+                }
+                state.isFinished = true;
+                clearInterval(state.rankTimerInterval);
+                state.rankElapsedMs = state.rankTimerStart ? (Date.now() - state.rankTimerStart) : 0;
+                el.rankStatTimer.textContent = formatRankTime(state.rankElapsedMs);
+
+                const rankings = loadRankings();
+                const diff = state.blindDifficulty;
+                const board = rankings[diff] || [];
+                let rankPos = board.findIndex(item => state.rankElapsedMs <= item.timeMs);
+                if (rankPos === -1) rankPos = board.length;
+                const isTop10 = rankPos < 10;
+                state.rankLastResult = { difficulty: diff, timeMs: state.rankElapsedMs, rank: rankPos + 1 };
+
+                el.rankResultTitle.textContent = diff === 'hard' ? '하드 랭킹전 결과' : '노멀 랭킹전 결과';
+                if (isTop10) {
+                    el.rankResultBigText.textContent = `${rankPos + 1}위`;
+                    el.rankResultSubText.textContent = formatRankTime(state.rankElapsedMs);
+                    el.rankToNicknameBtn.classList.remove('hidden');
+                    el.rankRetryBtn.classList.add('hidden');
+                } else {
+                    el.rankResultBigText.textContent = formatRankTime(state.rankElapsedMs);
+                    el.rankResultSubText.textContent = '순위권(10위) 밖';
+                    el.rankToNicknameBtn.classList.add('hidden');
+                    el.rankRetryBtn.classList.remove('hidden');
+                }
+                el.rankResultPopup.classList.remove('hidden');
+                return;
+            }
+
+            state.isFinished = true;
+            clearInterval(state.timerInterval);
+            const maxLen = Math.max(target.length, input.length);
+            let correct = 0, errors = 0;
             for (let i = 0; i < maxLen; i++) {
                 if (input[i] === target[i]) correct++;
                 else errors++;
             }
-
             const accuracy = maxLen > 0 ? Math.round((correct / maxLen) * 100) : 0;
             const elapsedSec = state.startTime ? Math.max(1, Math.floor((Date.now() - state.startTime) / 1000)) : 1;
             const speed = Math.round((correct * 2.5) / (elapsedSec / 60));
 
-            // 현재 구절 결과 저장
-            state.sessionResults[state.currentIndex] = {
-                ref: current.ref,
-                lecture: current.lecture || '',
-                target,
-                input,
-                correct,
-                errors,
-                accuracy,
-                speed
-            };
+            state.sessionResults[state.currentIndex] = { ref: current.ref, lecture: current.lecture || '', target, input, correct, errors, accuracy, speed };
 
-            // 아직 마지막 성구가 아니면 바로 다음 성구로 이동
             if (state.currentIndex < state.orderedVerses.length - 1) {
                 state.currentIndex += 1;
                 prevInputLen = 0;
@@ -762,32 +1066,25 @@
                 el.typingInput.focus();
                 return;
             }
-
-            // 마지막 성구까지 완료 시 종합 결과창 표시
             showSessionSummaryModal();
         }
 
         function showSessionSummaryModal() {
             const results = state.sessionResults.filter(Boolean);
-            const totalCorrectChars = results.reduce((sum, r) => sum + r.correct, 0);
-            const totalErrorChars = results.reduce((sum, r) => sum + r.errors, 0);
-            const totalChars = totalCorrectChars + totalErrorChars;
-            const avgAccuracy = totalChars > 0 ? Math.round((totalCorrectChars / totalChars) * 100) : 0;
-            const avgSpeed = results.length > 0
-                ? Math.round(results.reduce((sum, r) => sum + r.speed, 0) / results.length)
-                : 0;
-            const passedVerses = results.filter(r => r.errors === 0).length;
-            const failedVerses = results.filter(r => r.errors > 0).length;
+            const totalCorrect = results.reduce((s, r) => s + r.correct, 0);
+            const totalErrors = results.reduce((s, r) => s + r.errors, 0);
+            const total = totalCorrect + totalErrors;
+            const avgAcc = total > 0 ? Math.round((totalCorrect / total) * 100) : 0;
+            const avgSpeed = results.length > 0 ? Math.round(results.reduce((s, r) => s + r.speed, 0) / results.length) : 0;
+            const passed = results.filter(r => r.errors === 0).length;
+            const failed = results.filter(r => r.errors > 0).length;
 
             el.modalRef.textContent = `전체 ${state.orderedVerses.length}개 성구 완료`;
-            el.modalAccuracy.textContent = `${avgAccuracy}%`;
+            el.modalAccuracy.textContent = `${avgAcc}%`;
             el.modalSpeed.textContent = `${avgSpeed}타`;
-            el.modalCorrect.textContent = `${passedVerses}개`;
-            el.modalErrors.textContent = `${failedVerses}개`;
-            el.modalFeedback.textContent = failedVerses === 0
-                ? '완벽합니다! 모든 구절을 한 글자도 틀리지 않았습니다.'
-                : (avgAccuracy >= 90 ? '훌륭해요! 아래에서 틀린 부분만 가볍게 확인해 보세요.' : '수고하셨습니다! 구절별 비교 결과를 보고 다시 도전해 보세요.');
-
+            el.modalCorrect.textContent = `${passed}개`;
+            el.modalErrors.textContent = `${failed}개`;
+            el.modalFeedback.textContent = failed === 0 ? '완벽합니다! 모든 구절을 한 글자도 틀리지 않았습니다.' : '수고하셨습니다! 아래에서 틀린 부분을 확인해 보세요.';
             el.modalSessionList.innerHTML = results.map((r, idx) => `
                 <div class="rounded-xl bg-white border border-[#B9F3CD] p-3 space-y-1.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -798,17 +1095,13 @@
                     <div class="text-xs leading-relaxed font-medium border-t border-[#E7FBEF] pt-1.5">${buildDiffHtml(r.target, r.input)}</div>
                 </div>
             `).join('');
-
             el.resultModal.classList.remove('hidden');
         }
 
         function renderManageList() {
             el.manageVerseList.innerHTML = '';
-            const sorted = [...state.verses].sort((a, b) =>
-                parseLectureNum(a.lecture) - parseLectureNum(b.lecture) || ((a.lectureOrder || 1) - (b.lectureOrder || 1))
-            );
+            const sorted = [...state.verses].sort((a, b) => parseLectureNum(a.lecture) - parseLectureNum(b.lecture) || ((a.lectureOrder || 1) - (b.lectureOrder || 1)));
             sorted.forEach(verse => {
-                // id가 중복되어도 정확한 구절을 찾도록 객체 자체(indexOf)로 인덱스 검색
                 const realIdx = state.verses.indexOf(verse);
                 const row = document.createElement('div');
                 row.className = 'flex items-start justify-between gap-3 p-3 rounded-2xl bg-[#F4FFF8] border border-[#B9F3CD]';
@@ -824,18 +1117,11 @@
                 `;
                 el.manageVerseList.appendChild(row);
             });
-
             document.querySelectorAll('.delete-verse-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
-                    if (state.verses.length <= 1) {
-                        el.formMessage.textContent = '최소 1개의 구절은 남아있어야 합니다.';
-                        return;
-                    }
+                    if (state.verses.length <= 1) { el.formMessage.textContent = '최소 1개의 구절은 남아있어야 합니다.'; return; }
                     state.verses.splice(Number(e.currentTarget.dataset.index), 1);
-                    const ok = saveVerses();
-                    el.formMessage.textContent = ok
-                        ? '구절이 삭제되고 저장되었습니다.'
-                        : '삭제됨 (미리보기 환경에서는 새로고침 시 초기화됩니다. 목록 복사로 백업하세요!)';
+                    saveVerses();
                     rebuildOrderedVerses();
                     renderManageList();
                     resetPractice();
@@ -843,41 +1129,41 @@
             });
         }
 
-        // ====== 이벤트 리스너 ======
         let prevInputLen = 0;
-
         function handleInput() {
             startTimerIfNeeded();
             const inputVal = el.typingInput.value;
             const targetVal = getCurrentVerse().text;
-
             if (!state.isComposing && inputVal.length > prevInputLen) {
                 const idx = inputVal.length - 1;
                 playKeyTone(idx < targetVal.length && inputVal[idx] !== targetVal[idx]);
             }
             prevInputLen = inputVal.length;
-
             renderPrompt();
             updateStats();
-            if (state.mode === 'follow' && !state.isComposing && inputVal.length >= targetVal.length) {
-                finishPractice();
-            }
+            if (state.mode === 'follow' && !state.isComposing && inputVal.length >= targetVal.length) finishPractice();
         }
 
         el.typingInput.addEventListener('compositionstart', () => state.isComposing = true);
         el.typingInput.addEventListener('compositionend', () => { state.isComposing = false; handleInput(); });
         el.typingInput.addEventListener('input', handleInput);
+        // 랭킹전 모드일 때 입력창 복사/붙여넣기/잘라내기/드롭 금지
+        ['copy', 'cut', 'paste', 'drop'].forEach(evtName => {
+            el.typingInput.addEventListener(evtName, (e) => {
+                if (state.isRankingMode) {
+                    e.preventDefault();
+                }
+            });
+        });
         el.typingInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey && !state.isComposing) {
-                e.preventDefault();
-                finishPractice();
-            }
+            if (e.key === 'Enter' && !e.shiftKey && !state.isComposing) { e.preventDefault(); finishPractice(); }
         });
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
-                if (!el.resultModal.classList.contains('hidden')) el.resultModal.classList.add('hidden');
-                if (!el.manageModal.classList.contains('hidden')) el.manageModal.classList.add('hidden');
+                el.resultModal.classList.add('hidden');
+                el.manageModal.classList.add('hidden');
+                closeAllRankPopups();
             }
         });
 
@@ -895,220 +1181,110 @@
 
         document.querySelectorAll('.mode-tab').forEach(tab => {
             tab.addEventListener('click', () => {
-                document.querySelectorAll('.mode-tab').forEach(t => {
-                    t.classList.remove(...ACTIVE_TAB_CLASSES);
-                    t.classList.add(...INACTIVE_TAB_CLASSES);
-                });
-                tab.classList.add(...ACTIVE_TAB_CLASSES);
-                tab.classList.remove(...INACTIVE_TAB_CLASSES);
-                state.mode = tab.dataset.mode;
-                state.sessionResults = [];
-                prevInputLen = 0;
-                resetPractice();
-                el.typingInput.focus();
+                document.querySelectorAll('.mode-tab').forEach(t => { t.classList.remove(...ACTIVE_TAB_CLASSES); t.classList.add(...INACTIVE_TAB_CLASSES); });
+                tab.classList.add(...ACTIVE_TAB_CLASSES); tab.classList.remove(...INACTIVE_TAB_CLASSES);
+                state.mode = tab.dataset.mode; state.sessionResults = []; prevInputLen = 0; resetPractice(); el.typingInput.focus();
             });
         });
 
         document.querySelectorAll('.order-tab').forEach(tab => {
             tab.addEventListener('click', () => {
-                document.querySelectorAll('.order-tab').forEach(t => {
-                    t.classList.remove(...ACTIVE_TAB_CLASSES);
-                    t.classList.add(...INACTIVE_TAB_CLASSES);
-                });
-                tab.classList.add(...ACTIVE_TAB_CLASSES);
-                tab.classList.remove(...INACTIVE_TAB_CLASSES);
-                state.orderMode = tab.dataset.order;
-                state.sessionResults = [];
-                prevInputLen = 0;
-                rebuildOrderedVerses();
-                resetPractice();
-                el.typingInput.focus();
+                document.querySelectorAll('.order-tab').forEach(t => { t.classList.remove(...ACTIVE_TAB_CLASSES); t.classList.add(...INACTIVE_TAB_CLASSES); });
+                tab.classList.add(...ACTIVE_TAB_CLASSES); tab.classList.remove(...INACTIVE_TAB_CLASSES);
+                state.orderMode = tab.dataset.order; state.sessionResults = []; prevInputLen = 0; rebuildOrderedVerses(); resetPractice(); el.typingInput.focus();
             });
         });
 
         document.querySelectorAll('.difficulty-tab').forEach(tab => {
             tab.addEventListener('click', () => {
-                document.querySelectorAll('.difficulty-tab').forEach(t => {
-                    t.classList.remove(...ACTIVE_TAB_CLASSES);
-                    t.classList.add(...INACTIVE_TAB_CLASSES);
-                });
-                tab.classList.add(...ACTIVE_TAB_CLASSES);
-                tab.classList.remove(...INACTIVE_TAB_CLASSES);
-                state.blindDifficulty = tab.dataset.difficulty;
+                document.querySelectorAll('.difficulty-tab').forEach(t => { t.classList.remove(...ACTIVE_TAB_CLASSES); t.classList.add(...INACTIVE_TAB_CLASSES); });
+                tab.classList.add(...ACTIVE_TAB_CLASSES); tab.classList.remove(...INACTIVE_TAB_CLASSES);
+                state.blindDifficulty = tab.dataset.difficulty; state.sessionResults = []; prevInputLen = 0;
+                if (state.isRankingMode) {
+                    if (!el.rankBoardPopup.classList.contains('hidden')) renderRankingBoard();
+                    state.currentIndex = 0; state.rankTimerStart = null; clearInterval(state.rankTimerInterval); state.rankTimerInterval = null;
+                    el.rankStatTimer.textContent = '00:00.0';
+                }
+                resetPractice(); el.typingInput.focus();
+            });
+        });
+
+        el.logoHomeBtn.addEventListener('click', () => {
+            if (state.isRankingMode) {
+                exitRankingMode();
+            } else {
+                state.currentIndex = 0;
                 state.sessionResults = [];
                 prevInputLen = 0;
                 resetPractice();
                 el.typingInput.focus();
-            });
+            }
         });
 
-        document.querySelectorAll('.order-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.order-tab').forEach(t => {
-                    t.classList.remove(...ACTIVE_TAB_CLASSES);
-                    t.classList.add(...INACTIVE_TAB_CLASSES);
-                });
-                tab.classList.add(...ACTIVE_TAB_CLASSES);
-                tab.classList.remove(...INACTIVE_TAB_CLASSES);
-                state.orderMode = tab.dataset.order;
-                prevInputLen = 0;
-                rebuildOrderedVerses();
-                resetPractice();
-                el.typingInput.focus();
-            });
+        el.prevVerseBtn.addEventListener('click', () => {
+            if (state.orderedVerses.length === 0) return;
+            if (!state.isRankingMode && state.mode === 'blind' && state.orderMode === 'lecture' && state.currentIndex === 0) { enterRankingMode(); return; }
+            if (state.currentIndex === 0) return;
+            state.currentIndex = state.currentIndex - 1;
+            prevInputLen = 0; resetPractice(); el.typingInput.focus();
         });
 
-        document.querySelectorAll('.difficulty-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.difficulty-tab').forEach(t => {
-                    t.classList.remove(...ACTIVE_TAB_CLASSES);
-                    t.classList.add(...INACTIVE_TAB_CLASSES);
-                });
-                tab.classList.add(...ACTIVE_TAB_CLASSES);
-                tab.classList.remove(...INACTIVE_TAB_CLASSES);
-                state.blindDifficulty = tab.dataset.difficulty;
-                prevInputLen = 0;
-                resetPractice();
-                el.typingInput.focus();
-            });
-        });
-
-        el.togglePeekBtn.addEventListener('click', () => {
-            state.isPeeking = !state.isPeeking;
-            const current = getCurrentVerse();
-            el.togglePeekBtn.textContent = state.isPeeking ? '다시 가리기' : '원문 잠깐 보기';
-            const isHardBlind = state.mode === 'blind' && state.blindDifficulty === 'hard' && !state.isPeeking;
-            el.currentRef.textContent = isHardBlind ? '성구 주소 숨김' : current.ref;
-            renderPrompt();
+        el.nextVerseBtn.addEventListener('click', () => {
+            if (state.orderedVerses.length === 0) return;
+            state.currentIndex = (state.currentIndex + 1) % state.orderedVerses.length;
+            prevInputLen = 0; resetPractice(); el.typingInput.focus();
         });
 
         el.resetPracticeBtn.addEventListener('click', () => { prevInputLen = 0; resetPractice(); el.typingInput.focus(); });
         el.checkAnswerBtn.addEventListener('click', finishPractice);
 
-        el.modalCloseBtn.addEventListener('click', () => el.resultModal.classList.add('hidden'));
-        el.modalRetryBtn.addEventListener('click', () => {
-            el.resultModal.classList.add('hidden');
-            state.currentIndex = 0;
-            state.sessionResults = [];
-            prevInputLen = 0;
-            resetPractice();
-            el.typingInput.focus();
+        el.closeRankTypoPopupBtn.addEventListener('click', () => { el.rankTypoPopup.classList.add('hidden'); el.typingInput.focus(); });
+        el.rankRetryBtn.addEventListener('click', () => { closeAllRankPopups(); enterRankingMode(); });
+        el.rankToNicknameBtn.addEventListener('click', () => {
+            el.rankResultPopup.classList.add('hidden'); el.rankNicknameInput.value = ''; el.rankNicknameError.textContent = '';
+            el.rankNicknamePopup.classList.remove('hidden'); el.rankNicknameInput.focus();
         });
-        el.modalNextBtn.addEventListener('click', () => {
-            el.resultModal.classList.add('hidden');
-            state.currentIndex = 0;
-            state.sessionResults = [];
-            prevInputLen = 0;
-            resetPractice();
-            el.typingInput.focus();
-        });
-
-        el.openManageModalBtn.addEventListener('click', () => {
-            el.formMessage.textContent = '';
-            renderManageList();
-            el.manageModal.classList.remove('hidden');
-        });
-        el.closeManageModalBtn.addEventListener('click', () => el.manageModal.classList.add('hidden'));
-        el.doneManageBtn.addEventListener('click', () => el.manageModal.classList.add('hidden'));
-
-        el.addVerseForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const ref = el.newVerseRef.value.trim();
-            const lecture = el.newVerseLecture.value.trim() || '1강 - 기본 강의';
-            const lectureOrder = Number(el.newVerseOrder.value) || 1;
-            const text = el.newVerseText.value.trim().replace(/\s+/g, ' ');
-            if (!ref || !text) return;
-            state.verses.push({
-                id: `v_${Date.now()}`,
-                ref,
-                lecture,
-                lectureOrder,
-                text
+        el.rankNicknameConfirmBtn.addEventListener('click', () => {
+            const nick = el.rankNicknameInput.value.trim();
+            if (!/^[가-힣]{1,8}$/.test(nick)) { el.rankNicknameError.textContent = '한글(완성형) 1~8글자로 입력해 주세요.'; return; }
+            const rankings = loadRankings();
+            const diff = state.rankLastResult ? state.rankLastResult.difficulty : state.blindDifficulty;
+            const timeMs = state.rankLastResult ? state.rankLastResult.timeMs : state.rankElapsedMs;
+            if (!Array.isArray(rankings[diff])) rankings[diff] = [];
+            rankings[diff].push({ nickname: nick, timeMs, createdAt: Date.now() });
+            rankings[diff].sort((a, b) => {
+                if (a.timeMs !== b.timeMs) return a.timeMs - b.timeMs;
+                return (b.createdAt || 0) - (a.createdAt || 0);
             });
-            const ok = saveVerses();
-            el.addVerseForm.reset();
-            el.newVerseOrder.value = 1;
-            el.formMessage.textContent = ok
-                ? '구절이 추가되고 브라우저에 저장되었습니다.'
-                : '추가됨 (미리보기 환경이라 자동 저장이 차단됨 → 목록 복사로 백업하세요!)';
-            rebuildOrderedVerses();
-            renderManageList();
-            resetPractice();
+            rankings[diff] = rankings[diff].slice(0, 10);
+            saveRankings(rankings);
+            el.rankNicknamePopup.classList.add('hidden'); renderRankingBoard(diff); el.rankBoardPopup.classList.remove('hidden');
         });
-
-        el.toggleBulkBtn.addEventListener('click', () => {
-            el.bulkImportPanel.classList.toggle('hidden');
+        el.openRankingBoardBtn.addEventListener('click', () => { closeAllRankPopups(); renderRankingBoard(state.blindDifficulty); el.rankBoardPopup.classList.remove('hidden'); });
+        document.querySelectorAll('.rank-board-tab').forEach(btn => {
+            btn.addEventListener('click', () => renderRankingBoard(btn.dataset.boardDiff));
         });
-
-        el.applyBulkImportBtn.addEventListener('click', () => {
-            const lines = el.bulkImportText.value
-                .split(/\r?\n/)
-                .map(line => line.trim())
-                .filter(Boolean);
-            if (!lines.length) {
-                el.formMessage.textContent = '붙여넣을 구절 줄이 없습니다.';
-                return;
-            }
-            let added = 0;
-            lines.forEach((line, idx) => {
-                const parts = line.split('|').map(p => p.trim());
-                if (parts.length < 2) return;
-                const ref = parts[0];
-                const lecture = parts[1] || '1강 - 기본 강의';
-                const orderNum = Number(parts[2]) || (state.verses.filter(v => v.lecture === lecture).length + 1);
-                const text = (parts[3] || parts[parts.length - 1]).replace(/\s+/g, ' ');
-                if (!ref || !text) return;
-                state.verses.push({
-                    id: `v_${Date.now()}_${idx}`,
-                    ref,
-                    lecture,
-                    lectureOrder: orderNum,
-                    text
-                });
-                added++;
-            });
-            if (added > 0) {
-                const ok = saveVerses();
-                el.bulkImportText.value = '';
-                el.bulkImportPanel.classList.add('hidden');
-                el.formMessage.textContent = ok
-                    ? `${added}개 구절이 일괄 추가되고 저장되었습니다.`
-                    : `${added}개 추가됨 (미리보기 환경에서는 목록 복사로 백업하세요!)`;
-                rebuildOrderedVerses();
-                renderManageList();
-                resetPractice();
+        el.closeRankBoardBtn.addEventListener('click', () => {
+            el.rankBoardPopup.classList.add('hidden');
+            if (state.isRankingMode && state.isFinished) {
+                enterRankingMode();
             } else {
-                el.formMessage.textContent = '형식을 확인해 주세요. (장절 | 강의 | 순서 | 본문)';
+                el.typingInput.focus();
             }
         });
 
         el.exportVersesBtn.addEventListener('click', () => {
-            const text = state.verses
-                .map(v => `${v.ref} | ${v.lecture || '1강'} | ${v.lectureOrder || 1} | ${v.text}`)
-                .join('\n');
-            const temp = document.createElement('textarea');
-            temp.value = text;
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-                el.formMessage.textContent = '전체 구절 목록이 클립보드에 복사되었습니다.';
-            } catch (e) {
-                el.formMessage.textContent = '복사에 실패했습니다.';
-            }
+            const text = state.verses.map(v => `${v.ref} | ${v.lecture || '1강'} | ${v.lectureOrder || 1} | ${v.text}`).join('\n');
+            const temp = document.createElement('textarea'); temp.value = text; document.body.appendChild(temp); temp.select();
+            try { document.execCommand('copy'); el.formMessage.textContent = '전체 구절 목록이 복사되었습니다.'; } catch (e) { el.formMessage.textContent = '복사에 실패했습니다.'; }
             document.body.removeChild(temp);
         });
 
         el.restoreDefaultsBtn.addEventListener('click', () => {
-            state.verses = DEFAULT_VERSES.map(v => ({ ...v }));
-            saveVerses();
-            rebuildOrderedVerses();
-            renderManageList();
-            resetPractice();
+            state.verses = DEFAULT_VERSES.map(v => ({ ...v })); saveVerses(); rebuildOrderedVerses(); renderManageList(); resetPractice();
             el.formMessage.textContent = '기본 구절로 복원되었습니다.';
         });
 
-        // 초기화
         loadVerses();
         rebuildOrderedVerses();
         resetPractice();
