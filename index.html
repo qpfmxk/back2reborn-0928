@@ -521,6 +521,7 @@
 
         const STORAGE_KEY = 'bible_typing_reborn_v1';
         const RANKING_STORAGE_KEY = 'bible_typing_ranking_v1';
+        const RANKING_SESSION_KEY = 'bible_typing_ranking_active_v1';
 
         const state = {
             verses: [],
@@ -787,6 +788,7 @@
         }
 
         function enterRankingMode() {
+            try { sessionStorage.setItem(RANKING_SESSION_KEY, '1'); } catch (e) {}
             state.isRankingMode = true;
             state.mode = 'blind';
             state.orderMode = 'lecture';
@@ -827,6 +829,7 @@
         }
 
         function exitRankingMode() {
+            try { sessionStorage.removeItem(RANKING_SESSION_KEY); } catch (e) {}
             state.isRankingMode = false;
             state.rankTimerStart = null;
             state.rankElapsedMs = 0;
@@ -1287,7 +1290,15 @@
 
         loadVerses();
         rebuildOrderedVerses();
-        resetPractice();
+        try {
+            if (sessionStorage.getItem(RANKING_SESSION_KEY) === '1') {
+                enterRankingMode();
+            } else {
+                resetPractice();
+            }
+        } catch (e) {
+            resetPractice();
+        }
     </script>
 
     <!-- Firebase Firestore 실시간 공유 랭킹 연동 -->
